@@ -1,0 +1,34 @@
+# Draws the snake that eats your contribution graph.
+# Runs every night, and whenever you press "Run workflow" on the Actions tab.
+# The pictures are saved to a branch called "output", which the README shows.
+name: snake
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # every day
+  workflow_dispatch: # lets you run it by hand
+
+permissions:
+  contents: write # so it can save the pictures
+
+jobs:
+  snake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: draw the snake (light + dark, with a pink snake like the site)
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?color_snake=#e0267d
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#f2b8d4
+
+      - name: save the pictures to the "output" branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: update snake
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
